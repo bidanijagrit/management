@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stock Management System</title>
+<style>
+body {
+    font-family: Arial;
+    background: #f4f6f9;
+    padding: 20px;
+}
+
+h2 {
+    text-align: center;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+input, button {
+    padding: 10px;
+    margin: 5px;
+}
+
+button {
+    background: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0056b3;
+}
+
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+
+table, th, td {
+    border: 1px solid #ddd;
+}
+
+th, td {
+    padding: 10px;
+    text-align: center;
+}
+
+.low-stock {
+    color: red;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Stock Management Software</h2>
+
+<!-- Add Product -->
+<h3>Add Product</h3>
+<input type="text" id="name" placeholder="Product Name">
+<input type="number" id="qty" placeholder="Quantity">
+<input type="number" id="price" placeholder="Price">
+<button onclick="addProduct()">Add</button>
+
+<!-- Sale -->
+<h3>Sell Product</h3>
+<input type="text" id="sellName" placeholder="Product Name">
+<input type="number" id="sellQty" placeholder="Quantity">
+<button onclick="sellProduct()">Sell</button>
+
+<!-- Table -->
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Quantity</th>
+<th>Price</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="stockTable"></tbody>
+</table>
+
+</div>
+
+<script>
+let products = [];
+
+function addProduct() {
+    let name = document.getElementById("name").value;
+    let qty = parseInt(document.getElementById("qty").value);
+    let price = parseFloat(document.getElementById("price").value);
+
+    if (!name || !qty || !price) {
+        alert("Fill all fields");
+        return;
+    }
+
+    products.push({ name, qty, price });
+    displayProducts();
+}
+
+function sellProduct() {
+    let name = document.getElementById("sellName").value;
+    let qty = parseInt(document.getElementById("sellQty").value);
+
+    let product = products.find(p => p.name === name);
+
+    if (!product) {
+        alert("Product not found");
+        return;
+    }
+
+    if (product.qty < qty) {
+        alert("Not enough stock");
+        return;
+    }
+
+    product.qty -= qty;
+
+    // Invoice
+    let total = qty * product.price;
+    alert(`Sale Done!\nProduct: ${name}\nQty: ${qty}\nTotal: ₹${total}`);
+
+    displayProducts();
+}
+
+function displayProducts() {
+    let table = document.getElementById("stockTable");
+    table.innerHTML = "";
+
+    products.forEach(p => {
+        let status = p.qty < 5 ? "<span class='low-stock'>Low Stock</span>" : "OK";
+
+        table.innerHTML += `
+        <tr>
+            <td>${p.name}</td>
+            <td>${p.qty}</td>
+            <td>₹${p.price}</td>
+            <td>${status}</td>
+        </tr>`;
+    });
+}
+</script>
+
+</body>
+</html>
